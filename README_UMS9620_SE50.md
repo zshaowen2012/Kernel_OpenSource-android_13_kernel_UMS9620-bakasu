@@ -52,10 +52,10 @@ make -j$(nproc) O=out_device Image
 GitHub 自动生成的 ZIP / “Download source”包**不包含** submodule 内容，请使用：
 
 ```sh
-git clone --recursive https://github.com/<你的用户名>/<仓库名>.git
+git clone --recursive https://github.com/zshaowen2012/Kernel_OpenSource-android_13_kernel_UMS9620-bakasu.git
 # 或者
-git clone https://github.com/<你的用户名>/<仓库名>.git
-cd <仓库名>
+git clone https://github.com/zshaowen2012/Kernel_OpenSource-android_13_kernel_UMS9620-bakasu.git
+cd Kernel_OpenSource-android_13_kernel_UMS9620-bakasu
 git submodule update --init --recursive
 ```
 
