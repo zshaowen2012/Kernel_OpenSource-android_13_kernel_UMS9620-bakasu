@@ -66,7 +66,7 @@ git submodule update --init --recursive
 ## 打包 boot 镜像（不随仓库分发）
 
 `boot.img` 内含原厂 ramdisk / vbmeta，属于设备固件内容，本仓库**不包含**任何
-原厂镜像或备份。请自行从自己的设备备份原厂 `boot_b.img` 后：
+原厂镜像或备份。请自行从自己的设备备份原厂当前槽位的 boot 镜像（slot a 用 `boot_a.img`，slot b 用 `boot_b.img`）后：
 
 ```sh
 python3 pack_bootimg.py --template /path/to/stock/boot_b.img \
