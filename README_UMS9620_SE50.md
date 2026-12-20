@@ -46,6 +46,23 @@ make -j$(nproc) O=out_device Image
 > 设备上的 vendor `.ko` 模块来自原厂固件，编译出的 `Image` 内核版本为
 > `5.4.210-android12-9-668732-gb286db7ac1f5-dirty`，vermagic 与原厂模块匹配。
 
+## 获取完整对应源码（含 BakaSU）
+
+本仓库通过 git submodule 引用 BakaSU（固定 commit `3048ad8f707e6b72bb9f49da910a1a8e703f085a`）。
+GitHub 自动生成的 ZIP / “Download source”包**不包含** submodule 内容，请使用：
+
+```sh
+git clone --recursive https://github.com/<你的用户名>/<仓库名>.git
+# 或者
+git clone https://github.com/<你的用户名>/<仓库名>.git
+cd <仓库名>
+git submodule update --init --recursive
+```
+
+克隆并初始化后，`KernelSU/` 下即为完整 BakaSU 源码，其中 `KernelSU/kernel`
+和 `KernelSU/uapi` 参与本内核编译（`drivers/kernelsu -> ../KernelSU/kernel`、
+`KernelSU/kernel/include/uapi -> ../../uapi`）。
+
 ## 打包 boot 镜像（不随仓库分发）
 
 `boot.img` 内含原厂 ramdisk / vbmeta，属于设备固件内容，本仓库**不包含**任何
