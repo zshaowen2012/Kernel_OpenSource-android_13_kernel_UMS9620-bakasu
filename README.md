@@ -1,3 +1,40 @@
+# 警告 / WARNING
+
+> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与），按现状提供，
+> 不保证正确性，刷机风险自负。
+
+- **构建必须 `git clone --recursive`，不要直接点 GitHub 的 "Download ZIP"！**
+  ZIP 不包含子模块，源码不完整。
+- **BakaSU 的源码不在本仓库中**：本仓库通过 git submodule 引用
+  `KernelSU -> https://github.com/Baka-SU/BakaSU`，固定 commit
+  `3048ad8f707e6b72bb9f49da910a1a8e703f085a`。
+- **没有关闭 AVB 校验的情况下，不要把 boot 镜像尾部的 vbmeta / `AVBf` footer 删掉**，
+  否则 Android 第一阶段 `libfs_avb` 会报 `avb_slot_verify failed, result: 6`，
+  导致无法开机。
+- 本内核只在我的设备 **iFLYTEK UMS9620_SE50_S30PRO（iFLY V1.06.5，Android 13）** 上测试能开机，
+  **不保证能在其他设备/其他固件上运行**。
+- 本仓库只包含内核源码与构建脚本，**不包含** 原厂 `boot.img`、`vendor_boot.img`、
+  `vbmeta*.img`、设备分区备份或专有固件/工具。
+- 详细修改内容、构建方法、Fork 声明与 GPLv2 许可说明见
+  [`README_UMS9620_SE50.md`](README_UMS9620_SE50.md)。
+
+## Q1: 为什么有这个仓库？
+
+我想给亲戚分享编译好的成品镜像，但按照 **GPL v2** 协议，分发二进制时必须同时提供
+对应的完整源码。每次分享都发一个至少 500MB 的源码压缩包不现实，所以把源码放在
+这里，到时候直接给这个链接即可（克隆时记得 `--recursive`）。
+
+## Q2: 为什么说不一定能在所有设备上运行？
+
+因为我只在自己的设备上测试过（能开机），没有在其他设备/固件版本上验证过，之后就把
+这份源码放到这里了。不同固件版本的 vendor 模块、dtbo、分区布局或内核配置可能存在
+差异，刷机前请务必备份原厂 `boot_a/boot_b.img` 并确认可以回刷。
+
+---
+
+<以下是原内核源码自带的 README.md 内容>
+
+
 # How do I submit patches to Android Common Kernels
 
 1. BEST: Make all of your changes to upstream Linux. If appropriate, backport to the stable releases.
