@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
 export PATH=$HOME/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
 export ARCH=arm64
 export LLVM=1
