@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+
 """Pack an Android boot image (header v4) for UMS9620 (SE50) from the stock boot.img layout."""
 import argparse
 import struct
