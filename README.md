@@ -1,20 +1,72 @@
-# 警告 / WARNING
+# Linux Kernel for iFLYTEK UMS9620_SE50_S30PRO with BakaSU
 
-> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与，包括这个README.md），按现状提供
-> 不保证可用性，刷机风险自负
-> 如果你是来尝试构建一个原版的kernel(不含BakaSU)，建议你去源头(https://github.com/iflytek/Kernel_OpenSource/tree/android_13_kernel_UMS9620)那里下载编译
+## 警告 / WARNING
 
-- **构建必须 `git clone --recursive`，不要直接点 GitHub 的 "Download ZIP"！**
-  因为 ZIP 不包含子模块，源码不完整。
-- **BakaSU 的源码不在本仓库中**：本仓库通过 git submodule 引用
-  `KernelSU -> https://github.com/Baka-SU/BakaSU`，固定 commit`3048ad8f707e6b72bb9f49da910a1a8e703f085a`。
+> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与，包括这个 README.md），按现状提供。
+> 不保证可用性，刷机风险自负。
+> 如果你是来尝试构建一个原版的 kernel（不含 BakaSU），建议你去源头
+> https://github.com/iflytek/Kernel_OpenSource/tree/android_13_kernel_UMS9620
+> 那里下载编译。
+
+- **构建必须 `git clone --recursive`。GitHub 的 "Download ZIP" 以及 Release 自动生成的
+  "Source code (zip/tar.gz)" 都不包含子模块，源码不完整。**
+- **BakaSU 的源码不直接存放在本仓库的对象库中**：本仓库通过 git submodule 引用
+  `KernelSU -> https://github.com/Baka-SU/BakaSU`，固定 commit
+  `3048ad8f707e6b72bb9f49da910a1a8e703f085a`。
+  克隆后 `KernelSU/` 目录下是 BakaSU 对应 commit 的完整源码；本内核构建只使用其中的
+  `kernel/` 和 `uapi/` 部分。
 - **没有关闭 AVB 校验的情况下，不要把 boot 镜像尾部的 vbmeta / `AVBf` footer 删掉**，
   否则 Android 第一阶段 `libfs_avb` 会报 `avb_slot_verify failed, result: 6`，导致无法开机。
 - 本内核只在我的设备 **iFLYTEK UMS9620_SE50_S30PRO（iFLY V1.06.5，Android 13）** 上测试能开机，
   **不保证能在其他设备/其他固件上运行**。
-- 本仓库只包含内核源码与构建脚本，**不包含** 原厂 `boot.img`、`vendor_boot.img`、`vbmeta*.img`、设备分区备份或专有固件/工具。
+- 本仓库只包含内核源码与构建脚本，**不包含** 原厂 `boot.img`、`vendor_boot.img`、`vbmeta*.img`、
+  设备分区备份或专有固件/工具。
 - 详细修改内容、构建方法、Fork 声明与 GPLv2 许可说明见
   [`README_UMS9620_SE50.md`](README_UMS9620_SE50.md)。
+
+## 许可证 / License
+
+本仓库是 **科大讯飞（iFLYTEK）开源的 UMS9620 Android 13 内核源码**
+（`Kernel_OpenSource-android_13_kernel_UMS9620`）的修改版，并集成了 BakaSU 的内核部分。
+
+- **Linux 内核源码**：整体按 **GPL-2.0 WITH Linux-syscall-note** 提供
+  （见 `COPYING` 和 `LICENSES/`；个别文件头部另有 SPDX 标识的以文件自身声明为准）。
+- **UAPI 头文件**：`GPL-2.0-only WITH Linux-syscall-note`。
+- **本仓库对内核的修改**：按 **GPL-2.0-only** 发布（修改者 zshaowen2012，2026-12）。
+- 本仓库中由本项目编写的 `build_env.sh`、`pack_bootimg.py` 按 **GPL-2.0-only** 发布。
+- 本仓库的 git 对象库不包含 BakaSU 源码文件；`KernelSU/` 由接收者通过 `git submodule`
+  从上游获取。本内核构建只使用 `KernelSU/kernel/` 和 `KernelSU/uapi/`。
+- **BakaSU 子模块**：按其自身仓库的许可证提供。
+  - `KernelSU/kernel/`：GPL-2.0-only，用于本内核构建。
+  - `KernelSU/uapi/`：GPL-2.0-only WITH Linux-syscall-note，用于本内核构建。
+  - `KernelSU` 的 manager/userspace 部分：GPL-3.0-or-later。该部分**不参与本内核构建，
+    不链接进内核二进制，也不作为本内核的一部分分发**。接收者如使用 BakaSU manager，
+    应遵守 BakaSU 仓库自身的许可证。
+  - BakaSU 的美术/视觉文件：按其 `ASSETS_LICENSE.md` / `ASSETS_LICENSE.zh-CN.md` 提供。
+- 本仓库新增修改的版权归相应修改者所有，并按 GPL-2.0-only 许可。
+- 本仓库**不包含**原厂 `boot.img`、`vendor_boot.img`、`vbmeta*.img`、设备分区备份或专有固件/工具。
+
+如果你分发编译好的内核镜像，GPLv2 要求你同时让接收者能够获得**完整对应源码**。
+对应源码包括：本仓库当前 commit 的完整内核源码、上述 BakaSU 子模块的固定 commit、
+构建所用的 defconfig/.config、构建脚本以及 `pack_bootimg.py`。
+
+## 获取完整对应源码
+
+本仓库通过 git submodule 引用 BakaSU。要获得完整源码：
+
+```bash
+git clone --recursive https://github.com/zshaowen2012/Kernel_OpenSource-android_13_kernel_UMS9620-bakasu.git
+cd Kernel_OpenSource-android_13_kernel_UMS9620-bakasu
+```
+如果已经 clone 但没加 --recursive：
+```bash
+git submodule update --init --recursive
+```
+克隆完成后，KernelSU/ 目录下即为 BakaSU 对应 commit 的源码
+本内核二进制对应的源码版本 = 本仓库当前 commit + BakaSU 子模块 commit 3048ad8f707e6b72bb9f49da910a1a8e703f085a
+> 分享编译好的镜像时，请给出本仓库固定 tag/commit 的链接，
+> 并注明 BakaSU 子模块 commit `3048ad8f707e6b72bb9f49da910a1a8e703f085a`；
+> 不要只给 `main` 分支链接。
 
 ## Q1: 为什么有这个仓库？
 
