@@ -1,6 +1,6 @@
 # 警告 / WARNING
 
-> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与），按现状提供，
+> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与，包括这个README.md），按现状提供，
 > 不保证正确性，刷机风险自负。
 
 - **构建必须 `git clone --recursive`，不要直接点 GitHub 的 "Download ZIP"！**
@@ -29,6 +29,36 @@
 因为我只在自己的设备上测试过（能开机），没有在其他设备/固件版本上验证过，之后就把
 这份源码放到这里了。不同固件版本的 vendor 模块、dtbo、分区布局或内核配置可能存在
 差异，刷机前请务必备份原厂 `boot_a/boot_b.img` 并确认可以回刷。
+
+---
+
+## 构建方法（简要）
+需要：Android NDK r29（Clang 21 / LLD 21）、`aarch64-linux-gnu-` binutils、GNU make。
+```bash
+# 1. 克隆源码（必须带 --recursive 拉取 BakaSU 子模块）
+git clone --recursive https://github.com/zshaowen2012/Kernel_OpenSource-android_13_kernel_UMS9620-bakasu.git
+cd Kernel_OpenSource-android_13_kernel_UMS9620-bakasu
+# 如果已经 clone 但没加 --recursive：
+# git submodule update --init --recursive
+# 2. 配置工具链
+export PATH=/path/to/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+export ARCH=arm64 LLVM=1 LLVM_IAS=1
+export CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu-
+export KCFLAGS="-Wno-error -Wno-error=implicit-int"
+# 3. 编译内核 Image
+make O=out_device ums9620_se50_ksu_defconfig
+make -j$(nproc) O=out_device Image
+# 产物：out_device/arch/arm64/boot/Image
+# 4. 打包 boot 镜像（需要自备你自己设备原厂的 boot_b.img）
+python3 pack_bootimg.py \
+  --template /path/to/stock/boot_b.img \
+  --kernel out_device/arch/arm64/boot/Image \
+  --out boot_ksu_64M.img \
+  --keep-avb-footer
+```
+> 注意：`--template` 必须使用你自己设备备份的原厂 `boot_b.img`；
+> `--keep-avb-footer` 必须保留，否则未关闭 AVB 时无法开机。
+> 详细修改说明与完整构建文档见 [`README_UMS9620_SE50.md`](README_UMS9620_SE50.md)。
 
 ---
 
