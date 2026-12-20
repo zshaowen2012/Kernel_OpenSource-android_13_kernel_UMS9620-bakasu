@@ -1,39 +1,38 @@
 # 警告 / WARNING
 
-> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与，包括这个README.md），按现状提供，
-> 不保证正确性，刷机风险自负。
+> 这是一个 AI 辅助完成的项目（内核修改、编译与打包过程有 AI 参与，包括这个README.md），按现状提供
+> 不保证可用性，刷机风险自负
+> 如果你是来尝试构建一个原版的kernel(不含BakaSU)，建议你去源头(https://github.com/iflytek/Kernel_OpenSource/tree/android_13_kernel_UMS9620)那里下载编译
 
 - **构建必须 `git clone --recursive`，不要直接点 GitHub 的 "Download ZIP"！**
-  ZIP 不包含子模块，源码不完整。
+  因为 ZIP 不包含子模块，源码不完整。
 - **BakaSU 的源码不在本仓库中**：本仓库通过 git submodule 引用
-  `KernelSU -> https://github.com/Baka-SU/BakaSU`，固定 commit
-  `3048ad8f707e6b72bb9f49da910a1a8e703f085a`。
+  `KernelSU -> https://github.com/Baka-SU/BakaSU`，固定 commit`3048ad8f707e6b72bb9f49da910a1a8e703f085a`。
 - **没有关闭 AVB 校验的情况下，不要把 boot 镜像尾部的 vbmeta / `AVBf` footer 删掉**，
-  否则 Android 第一阶段 `libfs_avb` 会报 `avb_slot_verify failed, result: 6`，
-  导致无法开机。
+  否则 Android 第一阶段 `libfs_avb` 会报 `avb_slot_verify failed, result: 6`，导致无法开机。
 - 本内核只在我的设备 **iFLYTEK UMS9620_SE50_S30PRO（iFLY V1.06.5，Android 13）** 上测试能开机，
   **不保证能在其他设备/其他固件上运行**。
-- 本仓库只包含内核源码与构建脚本，**不包含** 原厂 `boot.img`、`vendor_boot.img`、
-  `vbmeta*.img`、设备分区备份或专有固件/工具。
+- 本仓库只包含内核源码与构建脚本，**不包含** 原厂 `boot.img`、`vendor_boot.img`、`vbmeta*.img`、设备分区备份或专有固件/工具。
 - 详细修改内容、构建方法、Fork 声明与 GPLv2 许可说明见
   [`README_UMS9620_SE50.md`](README_UMS9620_SE50.md)。
 
 ## Q1: 为什么有这个仓库？
 
-我想给亲戚分享编译好的成品镜像，但按照 **GPL v2** 协议，分发二进制时必须同时提供
-对应的完整源码。每次分享都发一个至少 500MB 的源码压缩包不现实，所以把源码放在
-这里，到时候直接给这个链接即可（克隆时记得 `--recursive`）。
+我想给亲戚分享编译好的成品镜像，但按照 **GPL v2** 协议，分发二进制时必须同时提供对应的完整源码，
+每次分享都发一个至少 500MB 的源码压缩包不现实，所以把源码放在这里，到时候直接给这个链接即可（克隆时记得 `--recursive`）
 
 ## Q2: 为什么说不一定能在所有设备上运行？
 
-因为我只在自己的设备上测试过（能开机），没有在其他设备/固件版本上验证过，之后就把
-这份源码放到这里了。不同固件版本的 vendor 模块、dtbo、分区布局或内核配置可能存在
-差异，刷机前请务必备份原厂 `boot_a/boot_b.img` 并确认可以回刷。
+因为我只在自己的设备上测试过（能开机），没有在其他设备/固件版本上验证过，之后就把这份源码放到这里了
+不同固件版本的 vendor 模块、dtbo、分区布局或内核配置可能存在差异，
+所以刷机前请务必备份原厂当前槽位boot镜像，比如 `boot_a.img` 或 `boot_b.img` ，
+在fastboot模式里用fastboot getvar current-slot获取，并确认可以回刷
 
 ---
 
 ## 构建方法（简要）
-需要：Android NDK r29（Clang 21 / LLD 21）、`aarch64-linux-gnu-` binutils、GNU make。
+需要：Android NDK r29（Clang 21 / LLD 21）、`aarch64-linux-gnu-` binutils、GNU make
+
 ```bash
 # 1. 克隆源码（必须带 --recursive 拉取 BakaSU 子模块）
 git clone --recursive https://github.com/zshaowen2012/Kernel_OpenSource-android_13_kernel_UMS9620-bakasu.git
@@ -49,15 +48,19 @@ export KCFLAGS="-Wno-error -Wno-error=implicit-int"
 make O=out_device ums9620_se50_ksu_defconfig
 make -j$(nproc) O=out_device Image
 # 产物：out_device/arch/arm64/boot/Image
-# 4. 打包 boot 镜像（需要自备你自己设备原厂的 boot_b.img）
+# 4. 打包 boot 镜像（把 --template 换成你自己设备备份的原厂 boot 镜像）
+#    先 fastboot getvar current-slot 确认槽位：
+#    slot b 用 boot_b.img；slot a 用 boot_a.img，不要跨槽混用
 python3 pack_bootimg.py \
   --template /path/to/stock/boot_b.img \
   --kernel out_device/arch/arm64/boot/Image \
   --out boot_ksu_64M.img \
   --keep-avb-footer
 ```
-> 注意：`--template` 必须使用你自己设备备份的原厂 `boot_b.img`；
+
+> 注意：`--template` 必须使用你自己设备备份的原厂当前槽位镜像（`boot_a.img` 或 `boot_b.img`）；
 > `--keep-avb-footer` 必须保留，否则未关闭 AVB 时无法开机。
+> 本构建只编译 `Image`，设备上的 vendor 模块仍使用原厂固件自带的 `.ko`，因此不需要 `make modules`
 > 详细修改说明与完整构建文档见 [`README_UMS9620_SE50.md`](README_UMS9620_SE50.md)。
 
 ---
